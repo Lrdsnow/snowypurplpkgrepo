@@ -1,0 +1,35 @@
+5a6,10
+> VICOS_SDK_ROOT := $(HOME)/.anki/vicos-sdk/dist/5.3.0-r07
+> VICOS_SYSROOT := $(VICOS_SDK_ROOT)/sysroot
+> VICOS_TOOLCHAIN := $(VICOS_SDK_ROOT)/prebuilt
+> VICOS_GO := $(HOME)/.anki/go/dist/1.24.4/go/bin/go
+> 
+21a27,45
+> vicos: generate-version
+> 	CGO_ENABLED=1 \
+> 	GOOS=linux \
+> 	GOARCH=arm \
+> 	GOARM=7 \
+> 	CC=$(VICOS_TOOLCHAIN)/bin/arm-oe-linux-gnueabi-clang \
+> 	CXX=$(VICOS_TOOLCHAIN)/bin/arm-oe-linux-gnueabi-clang++ \
+> 	CGO_CFLAGS="--sysroot=$(VICOS_SYSROOT) -I$(VICOS_SYSROOT)/usr/include" \
+> 	CGO_LDFLAGS="--sysroot=$(VICOS_SYSROOT) -L$(VICOS_SYSROOT)/usr/lib" \
+> 	$(VICOS_GO) build -v -o wireguard-go-vicos
+> 
+> generate-version:
+> 	@export GIT_CEILING_DIRECTORIES="$(realpath $(CURDIR)/..)" && \
+> 	tag="$$(git describe --dirty 2>/dev/null)" && \
+> 	ver="$$(printf 'package main\n\nconst Version = "%s"\n' "$$tag")" && \
+> 	[ "$$(cat version.go 2>/dev/null)" != "$$ver" ] && \
+> 	echo "$$ver" > version.go && \
+> 	git update-index --assume-unchanged version.go || true
+> 
+29c53
+< 	rm -f wireguard-go
+---
+> 	rm -f wireguard-go wireguard-go-vicos
+31c55
+< .PHONY: all clean test install generate-version-and-build
+---
+> .PHONY: all clean test install generate-version-and-build generate-version vicos
+\ No newline at end of file
